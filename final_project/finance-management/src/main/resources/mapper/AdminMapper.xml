@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.mapper.AdminMapper">
+
+    <select id="selectAll" resultType="com.finance.entity.Worker">
+        SELECT * FROM `worker`
+        <where>
+            <if test="workerId != null and workerId != ''">
+                worker_id like CONCAT('%', #{workerId}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="ids!= null and ids != ''">
+                AND worker_id in
+                <foreach collection="idsArr" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+
+            </if>
+        </where>
+
+        order by worker_id
+    </select>
+
+    <select id="selectWorkers" resultType="com.finance.entity.Worker">
+        SELECT * FROM `worker`
+        <where>
+            <!-- 动态条件1：workerId 不为 null 时生效 -->
+            <if test="workerId != null and workerId != ''">
+                worker_id = #{workerId}
+            </if>
+            <!-- 动态条件2  name 不为 null 时生效 -->
+            <if test=" name != null">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY worker_id
+    </select>
+
+
+
+    <insert id="insertWorker">
+        insert into `worker` (worker_id,name, password,department,phone,role,avatar,status,audit_info) values (#{workerId},#{name}, #{password}, #{department},#{phone},#{role},#{avatar},#{status},#{auditInfo})
+    </insert>
+    <update id="updateByWorkerId">
+        update  `worker`
+        <set>
+            <if test="name != null">name=#{name},</if>
+            <if test="password != null">password=#{password},</if>
+            <if test="department != null">department=#{department},</if>
+            <if test="phone != null">phone=#{phone},</if>
+            <if test="role != null">role=#{role},</if>
+            <if test="avatar != null">avatar=#{avatar},</if>
+            <if test="status != null">status=#{status},</if>
+            <if test="auditInfo != null">audit_info=#{auditInfo},</if>
+        </set>
+        where worker_id=#{workerId}
+    </update>
+</mapper>

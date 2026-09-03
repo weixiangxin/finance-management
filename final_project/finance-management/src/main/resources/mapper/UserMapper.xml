@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.mapper.UserMapper">
+
+    <select id="selectAll" resultType="com.finance.entity.User">
+        SELECT * FROM `user`
+        <where>
+            <if test="userId != null and userId != ''">
+                user_id like CONCAT('%', #{userId}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="ids!= null and ids != ''">
+                AND user_id in
+                <foreach collection="idsArr" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+
+            </if>
+        </where>
+
+        order by user_id
+    </select>
+
+    <select id="selectUsers" resultType="com.finance.entity.User">
+        SELECT * FROM `user`
+        <where>
+            <!-- 动态条件1：userId 不为 null 时生效 -->
+            <if test="userId != null and userId != ''">
+                user_id = #{userId}
+            </if>
+            <!-- 动态条件2  name 不为 null 时生效 -->
+            <if test=" name != null">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY user_id
+    </select>
+    <select id="selectBMList" resultType="com.finance.entity.Worker">
+        SELECT * FROM `worker`
+        where department='业务经理'
+        ORDER BY worker_id
+    </select>
+
+
+    <insert id="insertUser">
+        insert into `user` (user_id,name, password,phone,type,money,attach,score,defaults_score,role,avatar,status,audit_info)
+        values (#{userId},#{name}, #{password},#{phone},#{type},#{money},#{attach},#{score},#{defaultsScore},#{role},#{avatar},#{status},#{auditInfo})
+    </insert>
+    <insert id="insertProject">
+        insert into `project` (project_id,name, user_id,equipment_id,worker_id,price,term,date,status)
+        values (#{projectId},#{name}, #{userId},#{equipmentId},#{workerId},#{price},#{term},#{date},#{status})
+    </insert>
+    <update id="updateByUserId">
+        update `user`
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="money != null">money = #{money},</if>
+            <if test="attach != null">attach = #{attach},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="defaultsScore != null">defaults_score = #{defaultsScore},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auditInfo != null">audit_info = #{auditInfo},</if>
+        </set>
+        where user_id = #{userId}
+    </update>
+    <update id="updateUserScore">
+        update  `user` set score=#{finalScore}
+        where user_id=#{userId}
+    </update>
+
+    <update id="reduceDefaultsScore">
+        update `user` set defaults_score = defaults_score - #{amount}
+        where user_id = #{userId}
+    </update>
+
+    <update id="increaseDefaultsScore">
+        update `user` 
+        set defaults_score = CASE 
+            WHEN defaults_score + #{amount} > 100 THEN 100 
+            ELSE defaults_score + #{amount} 
+        END
+        where user_id = #{userId}
+    </update>
+
+    <update id="updateContract">
+        update `contract`
+        <set>
+            <if test="isDefault != null">is_default = #{isDefault}</if>
+        </set>
+        where contract_id = #{contractId}
+    </update>
+
+    <select id="selectUsersByWorkerId" resultType="com.finance.entity.User">
+        SELECT DISTINCT u.* 
+        FROM `user` u
+        JOIN `project` p ON u.user_id = p.user_id
+        WHERE p.worker_id = #{workerId}
+        <if test="userId != null and userId != ''">
+            AND u.user_id LIKE CONCAT('%', #{userId}, '%')
+        </if>
+        ORDER BY u.user_id
+    </select>
+</mapper>

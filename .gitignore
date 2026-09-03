@@ -1,0 +1,35 @@
+# 操作系统与编辑器文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+*.iml
+*.code-workspace
+
+# Java / Maven 构建产物与本地依赖缓存
+target/
+.mvn/timing.properties
+/final_project/finance-management/ch/
+/final_project/finance-management/com/
+/final_project/finance-management/io/
+/final_project/finance-management/jakarta/
+/final_project/finance-management/org/
+
+# Node.js 依赖与构建产物
+node_modules/
+dist/
+.npm-cache/
+auto-imports.d.ts
+components.d.ts
+
+# Python 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# 本地配置与密钥
+.env
+.env.*
+!.env.example

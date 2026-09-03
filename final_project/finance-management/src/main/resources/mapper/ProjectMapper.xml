@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.mapper.ProjectMapper">
+
+
+
+
+    <select id="selectProjects" resultType="com.finance.entity.Project">
+        SELECT * FROM `project`
+        <where>
+            <!-- 动态条件1：projectId 不为 null 时生效 -->
+            <if test="projectId != null and projectId != ''">
+                project_id = #{projectId}
+            </if>
+            <!-- 动态条件2  name 不为 null 时生效 -->
+            <if test=" name != null">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userId != null and userId != ''">
+                user_id = #{userId}
+            </if>
+            <if test="workerId != null and workerId != ''">
+                AND worker_id = #{workerId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY project_id
+    </select>
+
+    <update id="updateById">
+        update project
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="equipmentId != null">equipment_id = #{equipmentId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="workerId != null">worker_id = #{workerId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="term != null">term = #{term},</if>
+            <if test="date != null">date = #{date},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        where project_id = #{projectId}
+    </update>
+
+    <select id="selectHistoryByType" resultType="com.finance.entity.Project">
+        SELECT p.* FROM `project` p
+        JOIN `equipment` e ON p.equipment_id = e.equipment_id
+        WHERE e.type = #{type} AND p.status = '已签订'
+        ORDER BY p.date DESC
+        LIMIT 5
+    </select>
+</mapper>

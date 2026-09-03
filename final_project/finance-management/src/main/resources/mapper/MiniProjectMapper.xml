@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.mapper.MiniProjectMapper">
+
+    <insert id="insert" parameterType="com.finance.entity.MiniProject" useGeneratedKeys="true" keyProperty="miniprojectId">
+        INSERT INTO mini_project (contract_id, user_id, worker_id, reason, rent, status, date)
+        VALUES (#{contractId}, #{userId}, #{workerId}, #{reason}, #{rent}, #{status}, #{date})
+    </insert>
+
+    <select id="selectByWorkerId" resultType="com.finance.entity.MiniProject">
+        SELECT * FROM mini_project WHERE worker_id = #{workerId} ORDER BY date DESC
+    </select>
+
+    <select id="selectByUserId" resultType="com.finance.entity.MiniProject">
+        SELECT * FROM mini_project WHERE user_id = #{userId} ORDER BY date DESC
+    </select>
+
+    <select id="selectById" resultType="com.finance.entity.MiniProject">
+        SELECT * FROM mini_project WHERE miniproject_id = #{miniprojectId}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE mini_project SET status = #{status} WHERE miniproject_id = #{miniprojectId}
+    </update>
+
+</mapper>

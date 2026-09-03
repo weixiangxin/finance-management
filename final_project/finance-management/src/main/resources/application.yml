@@ -1,0 +1,26 @@
+server:
+  port: 8080
+  tomcat:
+    max-swallow-size: -1
+
+# 数据库配置：敏感信息通过环境变量传入，避免提交到代码仓库
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/financial_leasing?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+      resolve-lazily: true
+
+mybatis:
+  # 映射 XML
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    # 配置日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true

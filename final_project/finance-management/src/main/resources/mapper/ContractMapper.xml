@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.mapper.ContractMapper">
+
+    <insert id="insert" parameterType="com.finance.entity.Contract" useGeneratedKeys="true" keyProperty="contractId">
+        INSERT INTO `contract` (project_id, term, rent, interest, status, user_id, worker_id, time, paid_term, is_default)
+        VALUES (#{projectId}, #{term}, #{rent}, #{interest}, #{status}, #{userId}, #{workerId}, #{time}, #{paidTerm}, #{isDefault})
+    </insert>
+
+    <select id="selectAll" resultType="com.finance.entity.Contract">
+        SELECT * FROM `contract`
+        <where>
+            <if test="contractId != null">
+                AND contract_id = #{contractId}
+            </if>
+            <if test="workerId != null and workerId != ''">
+                AND worker_id = #{workerId}
+            </if>
+            <if test="projectId != null and projectId != ''">
+                AND project_id = #{projectId}
+            </if>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                <choose>
+                    <when test="status.indexOf(',') != -1">
+                        AND status IN
+                        <foreach collection="status.split(',')" item="item" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </when>
+                    <otherwise>
+                        AND status = #{status}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="isDefault != null">
+                AND is_default = #{isDefault}
+            </if>
+        </where>
+        ORDER BY contract_id DESC
+    </select>
+
+    <update id="update">
+        update `contract`
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="paidTerm != null">paid_term = #{paidTerm},</if>
+            <if test="isDefault != null">
+                <choose>
+                    <when test="isDefault == 1">is_default = is_default | 1,</when>
+                    <when test="isDefault == 0">is_default = is_default &amp; ~1,</when>
+                    <otherwise>is_default = #{isDefault},</otherwise>
+                </choose>
+            </if>
+        </set>
+        where contract_id = #{contractId}
+    </update>
+
+    <delete id="deleteById">
+        delete from `contract` where contract_id = #{contractId}
+    </delete>
+
+</mapper>

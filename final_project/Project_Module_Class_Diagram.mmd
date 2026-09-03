@@ -1,0 +1,114 @@
+%%{init: { 'themeVariables': { 'classPadding': 0, 'fontSize': '24px' }, 'themeCSS': 'text{font-weight:700 !important;}' } }%%
+classDiagram
+    direction TB
+
+    %% --- 核心控制器 ---
+    class ProjectController {
+        -projectService: ProjectService
+        -equipmentService: EquipmentService
+        -lstmRentService: LstmRentService
+        -projectWebSocketHandler: ProjectWebSocketHandler
+        +selectProjectPage() Result
+        +update(project) Result
+    }
+
+    %% --- 服务层 ---
+    class ProjectService {
+        -projectMapper: ProjectMapper
+        +selectProjectPage() PageInfo
+        +updateById(project) void
+    }
+
+    class GnnScoringService {
+        <<Credit AI Service>>
+        +evaluateUserScore(userId) double
+    }
+
+    class LstmRentService {
+        <<Prediction AI Service>>
+        +getPredictedRent(projectId) Double
+    }
+
+    class ProjectWebSocketHandler {
+        <<Real-time Communication>>
+        -SESSIONS: Map
+        +sendMessageToWorker(workerId, msg) void
+        +sendToAllWorkers(msg) void
+    }
+
+    class EquipmentService {
+        +updateEquipment(equipment) void
+    }
+
+    class UserService {
+        -userMapper: UserMapper
+        +updateUserScore(userId, score) void
+    }
+
+    %% --- 实体层 ---
+    class Contract {
+        <<Entity>>
+        -contractId: Integer
+        -projectId: String
+        -rent: Double
+        -interest: Double
+        -status: String
+        -time: Date
+    }
+
+    class Project {
+        <<Entity>>
+        -projectId: String
+        -userId: String
+        -workerId: String
+        -equipmentId: String
+        -price: Double
+        -term: Integer
+        -status: String
+        -date: Date
+    }
+
+    class Equipment {
+        <<Entity>>
+        -equipmentId: Integer
+        -name: String
+        -flag: Integer (租赁状态)
+        -condition: Integer (成色/健康度)
+    }
+
+    class User { <<Entity>> }
+    class Worker { <<Entity>> }
+
+    %% --- 关系连线 ---
+    ProjectController ..> ProjectService : 业务调度
+    ProjectController ..> GnnScoringService : 审核阶段信用评估
+    ProjectController ..> LstmRentService : 获取租金预测
+    ProjectController ..> ProjectWebSocketHandler : 推送状态变更通知
+    ProjectController ..> EquipmentService : 设备状态更新
+
+    GnnScoringService ..> UserService : 更新用户信用分
+    GnnScoringService ..> User : 评分对象
+
+    Contract "1" -- "1" Project : 对应项目
+    Project "1" -- "1" User : 申请人
+    Project "1" -- "1" Worker : 审核人
+    Project "1" -- "1" Equipment : 租赁设备
+
+    EquipmentService ..> Equipment : 更新
+    UserService ..> User : 更新
+    LstmRentService ..> Project : 预测输入
+    ProjectWebSocketHandler ..> Worker : 推送
+
+    %% --- 样式统一定义 ---
+    style ProjectController fill:#fff,stroke:#333,stroke-width:1px
+    style ProjectService fill:#fff,stroke:#333,stroke-width:1px
+    style GnnScoringService fill:#fff,stroke:#333,stroke-width:1px
+    style LstmRentService fill:#fff,stroke:#333,stroke-width:1px
+    style ProjectWebSocketHandler fill:#fff,stroke:#333,stroke-width:1px
+    style EquipmentService fill:#fff,stroke:#333,stroke-width:1px
+    style UserService fill:#fff,stroke:#333,stroke-width:1px
+    style Contract fill:#fff,stroke:#333,stroke-width:1px
+    style Project fill:#fff,stroke:#333,stroke-width:1px
+    style Equipment fill:#fff,stroke:#333,stroke-width:1px
+    style User fill:#fff,stroke:#333,stroke-width:1px
+    style Worker fill:#fff,stroke:#333,stroke-width:1px
